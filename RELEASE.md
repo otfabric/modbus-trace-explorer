@@ -2,14 +2,14 @@
 
 ## v0.8.3
 
-**Date:** 2026-11-23
+**Date:** 2026-11-30
 **Previous release:** v0.8.2
 
 No feature is added or changed.
 
 ### Changed
 
-- Built on go-modbus-trace v0.9.4 (was v0.9.3) (go-modbus-trace RELEASE.md, v0.9.4).
+- Built on go-modbus-trace v0.9.6 (was v0.9.3) (go-modbus-trace RELEASE.md, v0.9.4..v0.9.6). The three releases change no library code: they move go-modbus-trace's own tests to newer go-modbus versions and its release workflow to otfabric/.github v3.9.0. Opening, analysing and exporting a trace are unchanged, and the explorer does not depend on go-modbus.
 - The test corpus and the engine fixture are regenerated with `make golden`: they record the library that wrote them (`export.library`). Nothing else in them changes, apart from the header checksum of the binary traces, which covers that tag.
 
 ---
