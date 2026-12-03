@@ -1,5 +1,19 @@
 # modbus-trace-explorer Releases
 
+## v0.8.4
+
+**Date:** 2026-12-03
+**Previous release:** v0.8.3
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus-trace v0.9.7 (was v0.9.6) (go-modbus-trace RELEASE.md, v0.9.7). v0.9.7 changes no library code: its fix (GHSA-r5wr-f5hx-3jwg, terminal escape sequences from pcapng section strings in `mbtracectl info`) is in go-modbus-trace's own CLI. The explorer does not show those section strings, so it was not affected; opening, analysing and exporting a trace are unchanged.
+- The test corpus and the engine fixture are regenerated with `make golden`: they record the library that wrote them (`export.library`). Nothing else in them changes, apart from the header checksum of the binary traces, which covers that tag.
+
+---
+
 ## v0.8.3
 
 **Date:** 2026-11-30
