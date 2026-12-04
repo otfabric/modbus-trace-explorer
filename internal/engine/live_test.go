@@ -324,6 +324,49 @@ func TestCancelAnalysis(t *testing.T) {
 	}
 }
 
+// L15: Shutdown during an analysis cancels the job and returns once the
+// job has stopped; the job ends canceled and leaves no live snapshot or
+// partial index behind.
+func TestShutdownDuringAnalysis(t *testing.T) {
+	paceLive(t)
+	g := newGate(1)
+	holdAnalyses(t, g)
+	e := newEngine(t)
+	ctx := context.Background()
+	info, _ := e.Open(ctx, []string{bigTrace(t, 20_000)})
+	events, _ := e.Subscribe(t.Context())
+	ref, _ := e.Scan(ctx, info.ID)
+	waitJob(t, events, ref.ID)
+	res, _ := e.ScanResult(ctx, info.ID)
+	ref, err := e.Analyze(ctx, info.ID, service.AnalyzeConfig{Flows: res.Selected, ServerPorts: res.ServerPorts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	within(t, time.Minute, g.held, "the analysis at 4096 rows")
+	done := make(chan error, 1)
+	go func() { done <- e.Shutdown() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("Shutdown: %v", err)
+		}
+	case <-time.After(time.Minute):
+		t.Fatal("Shutdown did not return while an analysis ran")
+	}
+	e.mu.Lock()
+	running := len(e.jobs)
+	e.mu.Unlock()
+	if running != 0 {
+		t.Errorf("%d jobs still listed after Shutdown", running)
+	}
+	if j := waitJob(t, events, ref.ID); j.State != service.JobCanceled {
+		t.Errorf("the analysis ended %s %+v, want canceled", j.State, j.Error)
+	}
+	if l := leftovers(e); len(l) > 0 {
+		t.Errorf("left behind: %v", l)
+	}
+}
+
 // L13: opening a trace that is open and being analysed cancels that
 // analysis before Open returns; the new one analyses it alone.
 func TestReopenDuringAnalysis(t *testing.T) {

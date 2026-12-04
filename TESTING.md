@@ -49,9 +49,31 @@ The long-lived types are `engine.Engine` (open traces, jobs, `Subscribe`), `stor
 | L12 Queue at capacity | A subscriber channel holds 64 events; progress events are dropped when it is full | — | No counter, and no test that a must-deliver event still arrives when the channel is full. |
 | L13 Concurrent sessions | Two traces open at once; the same trace opened twice | `TestQueriesDuringClose`, `TestReopenDuringAnalysis` | — |
 | L14 Failure during construction | A cache that cannot be created, an incomplete index, a snapshot or a writer that fails | `TestNewCacheRefused`, `TestOpenRefusesIncomplete`, `TestLiveSnapshotFails`, `TestWriterErrors` | — |
-| L15 Shutdown | `Shutdown` cancels every job and waits for it | — | No bound on the wait, and no test. |
+| L15 Shutdown | `Shutdown` cancels every job and waits for it; a job held inside an analysis ends `canceled`, leaving no snapshot or partial index | `TestShutdownDuringAnalysis` | No bound on the wait: it lasts until each job has stopped, which go-modbus-trace does when its context is cancelled. |
 | L16 Close racing reconnect | n/a | — | — |
 | Cache `Hold` against `Evict` and `Clear` | An open trace's index and the decompressed copies of its gzip files stay, also when they are larger than the cap, and go once the trace is closed | `TestCacheReuse`, `TestGzip`, `TestHoldKeepsDecompressedCopies`, `TestGzipCopyHeldWhileOpen` | — |
+
+## Callback isolation matrix (C1 to C12)
+
+The callback regression rows C1 to C12 (otfabric/engineering `standards/concurrency.md`, policy 1.8, CONC-R01 and CONC-R02) cover application code: code that a component does not own and runs under its own locks or from its own goroutines. The application has no such boundary. Its packages are all under `cmd/` and `internal/`, so no other module supplies code to it; it loads no plugin, script or hook, has no network peer (`TestNoNetworkNoModbusNoCgo`), and a trace is data that go-modbus-trace parses.
+
+- **Callbacks the engine passes into go-modbus-trace**: the `Sink` of an analysis (`trace.SinkFunc(b.event)`, `internal/engine/importer.go`) and the `Progress` functions of the scan, the analysis and the exports (`importer.go`, `export.go`). They are the engine's own code and run synchronously on the job's goroutine: they add rows to the job's own writer or update the job's counters under `job.mu`, which nothing else holds across a call. What go-modbus-trace does when a callback panics or calls `runtime.Goexit` is covered by its policy 1.8 review (otfabric/engineering `audit/reviews/policy-1.8/go-modbus-trace.md`, MBT-1 and MBT-2).
+- **Event consumers**: the Wails window, through the forwarder of `internal/gui/app.go`. `Engine.deliver` (`internal/engine/jobs.go`) copies the subscribers under `e.mu` and sends after releasing it: progress is dropped for a subscriber that is behind, and a must-deliver event waits at most 5 s for each (L11, L12).
+
+| Row | Reason it does not apply |
+|---|---|
+| C1 A callback blocks indefinitely | n/a: no code the application does not own runs on its goroutines or under its locks. A consumer that stops reading delays a job by at most 5 s per must-deliver event (L11) |
+| C2 A callback re-enters the API that called it | n/a: the progress and sink callbacks are the engine's own and call no `Service` method; consumers call the `Service` as ordinary clients, with no engine lock held |
+| C3 A callback calls another API of the library | n/a: as C2, so no lock order to invert |
+| C4 A callback calls `Close` | n/a: no callback of the application's; `Shutdown` from a consumer is an ordinary call (L15) |
+| C5 Every execution reservation is occupied | n/a: no execution reservation for code the application does not own |
+| C6 Timeouts repeat under sustained load | n/a: no callback runs under a timeout |
+| C7 A result arrives after its deadline, session end or `Close` | n/a: the application applies no result of code it does not own |
+| C8 An observer or event consumer blocks or fails during a state change | n/a as a callback: job states are delivered after they are set, over channels; a consumer cannot change a job's outcome (L11, L12) |
+| C9 A store commits and then fails or stops responding | n/a: no application-supplied store; the index is the application's own column files (L14) |
+| C10 A callback panics or calls `runtime.Goexit` during a concurrent mutation | n/a: no code the application does not own runs under its locks |
+| C11 Shutdown while a callback is abandoned | n/a: no callback to abandon; `Shutdown` cancels and waits for the application's own jobs (`TestShutdownDuringAnalysis`, L15) |
+| C12 No callback is configured | n/a: nothing can be configured from outside the module |
 
 ## Environment variables
 
