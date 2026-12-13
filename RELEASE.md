@@ -1,5 +1,19 @@
 # modbus-trace-explorer Releases
 
+## v0.8.5
+
+**Date:** 2026-12-13
+**Previous release:** v0.8.4
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus-trace v0.9.12 (was v0.9.7) (go-modbus-trace RELEASE.md, v0.9.8..v0.9.12). v0.9.8 fixes the containment of a panic in a callback of a pass: a panic in the import progress callback is counted as an internal error of the file instead of reaching the engine, a panic in the event sink at a connection's opening no longer loses that connection's later transactions, and every pass closes its file however it ends. v0.9.9..v0.9.12 change no library code. Opening, analysing and exporting a trace are unchanged.
+- The test corpus and the engine fixture are regenerated with `make golden`: they record the library that wrote them (`export.library`). Nothing else in them changes, apart from the header checksum of the binary traces, which covers that tag.
+
+---
+
 ## v0.8.4
 
 **Date:** 2026-12-03
