@@ -1,5 +1,19 @@
 # modbus-trace-explorer Releases
 
+## v0.8.7
+
+**Date:** 2026-12-13
+**Previous release:** v0.8.6
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus-capture v0.3.0 (was v0.2.2) and go-modbus-trace v0.9.14 (was v0.9.13) (go-modbus-capture RELEASE.md, v0.3.0; go-modbus-trace RELEASE.md, v0.9.14). go-modbus-capture v0.3.0 puts a memory budget on the operations that hold a whole capture (`capture.ReadAll`, `edit.Merge`, `edit.Split`, `mbcsv.WriteWide`); the explorer calls none of them, it reads and writes captures through the streaming readers and writers, so no capture is refused, and v0.3.0 writes the same bytes. go-modbus-trace v0.9.14 only moves to go-modbus-capture v0.3.0. Opening, analysing and exporting a trace are unchanged.
+- The test corpus and the engine fixture are regenerated with `make golden`: they record the libraries that wrote them (`export.library`, `export.capture_library`). Nothing else in them changes, apart from the header checksum of the binary traces, which covers those tags.
+
+---
+
 ## v0.8.6
 
 **Date:** 2026-12-13
