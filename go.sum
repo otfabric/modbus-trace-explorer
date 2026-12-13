@@ -32,10 +32,10 @@ github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOF
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
 github.com/otfabric/go-modbus v1.35.0 h1:1XysPIl0tqNeoKQBzMhb2cXM2mMgel++4JWvDomJk5s=
 github.com/otfabric/go-modbus v1.35.0/go.mod h1:9UIaiEp4EKZssH7eAkcHBXvr3Vv9rQZ5/I48LVlrq4A=
-github.com/otfabric/go-modbus-capture v0.2.2 h1:5NiarHpn5gr+97yEuR7Hcks6YPiydpx68l1i6j/9pZg=
-github.com/otfabric/go-modbus-capture v0.2.2/go.mod h1:z+1rnvMln/8Ra4lSzbekw4pybZroJuBf8GPXqCHY8qs=
-github.com/otfabric/go-modbus-trace v0.9.13 h1:Z2RM6s/3jPNodW7rhUii4t+U8Fy7J8BTW9qX3s5Uhwo=
-github.com/otfabric/go-modbus-trace v0.9.13/go.mod h1:NzFgVA7lxiOMD4OIdS23PvFC+OEARAgNJd4D5pmXZd4=
+github.com/otfabric/go-modbus-capture v0.3.0 h1:ayJvZNXxA2vNcYkSrCMRCywKRYwJ2AFyvcctSyCIK7g=
+github.com/otfabric/go-modbus-capture v0.3.0/go.mod h1:z+1rnvMln/8Ra4lSzbekw4pybZroJuBf8GPXqCHY8qs=
+github.com/otfabric/go-modbus-trace v0.9.14 h1:g6FsXDDCN6UwuPlJqaNZLcTTjIAB1tF7cmCzC0Q3nNs=
+github.com/otfabric/go-modbus-trace v0.9.14/go.mod h1:2BOkmNTpJOfj3R50Sibg1cuG9bBDy/8TG8SMzVTbmPg=
 github.com/otfabric/go-serial v0.7.0 h1:ZPexAGdvZUNniyTituy3v/YOQQHAAxq7or7lSqWrqtE=
 github.com/otfabric/go-serial v0.7.0/go.mod h1:CGEz7RtffVDY/EBU8oN/ydSCjMOdtRpB0LNTc8BmSUQ=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=

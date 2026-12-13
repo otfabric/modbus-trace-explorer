@@ -2812,8 +2812,8 @@
     "format": "mbcap",
     "report": {
       "schema_version": 1,
-      "library": "go-modbus-trace v0.9.13",
-      "capture_library": "go-modbus-capture v0.2.2",
+      "library": "go-modbus-trace v0.9.14",
+      "capture_library": "go-modbus-capture v0.3.0",
       "format": "MBCAP draft 0.1",
       "inputs": [
         {
