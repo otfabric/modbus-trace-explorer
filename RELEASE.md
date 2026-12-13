@@ -1,5 +1,19 @@
 # modbus-trace-explorer Releases
 
+## v0.8.6
+
+**Date:** 2026-12-13
+**Previous release:** v0.8.5
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus-trace v0.9.13 (was v0.9.12) (go-modbus-trace RELEASE.md, v0.9.13). v0.9.13 changes no library code: it is a release of go-modbus-trace's own CLI. Opening, analysing and exporting a trace are unchanged.
+- The test corpus and the engine fixture are regenerated with `make golden`: they record the library that wrote them (`export.library`). Nothing else in them changes, apart from the header checksum of the binary traces, which covers that tag.
+
+---
+
 ## v0.8.5
 
 **Date:** 2026-12-13
